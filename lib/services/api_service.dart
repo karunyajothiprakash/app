@@ -11,8 +11,8 @@ class ApiService {
   // 🔗 Your Flask backend base URL
   static String get baseUrl {
     // FORCE HARDCODED IP FOR PHONE TESTING TO BYPASS ANY CACHE ISSUES
-    print('🚀 FORCING IP: http://192.168.1.24:5000');
-    return 'http://192.168.1.24:5000';
+    print('🚀 FORCING IP: http://127.0.0.1:5000');
+    return 'http://127.0.0.1:5000';
   }
   // ─────────────────────────────────────────────
   // HEADERS

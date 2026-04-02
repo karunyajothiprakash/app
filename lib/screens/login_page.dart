@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'register.dart';
-import 'buyers_dashboard.dart';
-import '../services/api_service.dart';
+import 'otp_page.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -26,16 +25,17 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-  // ─────────────────────────────────────────────
-  // LOGIN FUNCTION — calls Flask API
-  // ─────────────────────────────────────────────
   Future<void> _handleLogin() async {
     final email = emailController.text.trim();
     final password = passwordController.text.trim();
 
-    // Basic validation
     if (email.isEmpty || password.isEmpty) {
       setState(() => _errorMessage = "Please enter email and password.");
+      return;
+    }
+
+    if (!email.contains('@') || !email.contains('.')) {
+      setState(() => _errorMessage = "Please enter a valid email address.");
       return;
     }
 
@@ -44,58 +44,18 @@ class _LoginPageState extends State<LoginPage> {
       _errorMessage = null;
     });
 
-    final result = await ApiService.login(email, password);
+    await Future.delayed(const Duration(milliseconds: 500));
 
     setState(() => _isLoading = false);
 
-    if (result['success']) {
-      final String userName = result['data']['user']['name'] ?? 'User';
-      final String role = result['data']['user']['role'] ?? 'buyer';
-      
-      // ✅ Login success
-      if (mounted) {
-        if (role == 'admin') {
-          context.go('/admin-dashboard?userName=$userName');
-        } else {
-          context.go('/dashboard?userName=$userName');
-        }
-      }
-    } else {
-      // ❌ Login failed — show error
-      setState(() {
-        _errorMessage = result['message'] ?? 'Login failed. Try again.';
-      });
-    }
-  }
-
-  // ─────────────────────────────────────────────
-  // OAUTH LOGIN FUNCTION 
-  // ─────────────────────────────────────────────
-  Future<void> _handleOAuthLogin() async {
-    setState(() {
-      _isLoading = true;
-      _errorMessage = null;
-    });
-
-    final result = await ApiService.loginWithOAuth();
-
-    setState(() => _isLoading = false);
-
-    if (result['success']) {
-      final String userName = result['data']['user']['name'] ?? 'User';
-      final String role = result['data']['user']['role'] ?? 'buyer';
-      
-      if (mounted) {
-        if (role == 'admin') {
-          context.go('/admin-dashboard?userName=$userName');
-        } else {
-          context.go('/dashboard?userName=$userName');
-        }
-      }
-    } else {
-      setState(() {
-        _errorMessage = result['message'] ?? 'OAuth Login failed.';
-      });
+    // ✅ Go to OTP page directly — no backend needed
+    if (mounted) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => OtpPage(email: email),
+        ),
+      );
     }
   }
 
@@ -109,9 +69,7 @@ class _LoginPageState extends State<LoginPage> {
             children: [
               const SizedBox(height: 40),
 
-              // Logo
               Image.asset('assets/logo.png', height: 80),
-
               const SizedBox(height: 10),
 
               const Text(
@@ -140,7 +98,6 @@ class _LoginPageState extends State<LoginPage> {
 
               const SizedBox(height: 30),
 
-              // ─── LOGIN CARD ───
               Container(
                 margin: const EdgeInsets.symmetric(horizontal: 30),
                 padding: const EdgeInsets.all(25),
@@ -157,7 +114,7 @@ class _LoginPageState extends State<LoginPage> {
                 child: Column(
                   children: [
 
-                    // ── Email Field ──
+                    // Email Field
                     TextField(
                       controller: emailController,
                       keyboardType: TextInputType.emailAddress,
@@ -176,7 +133,7 @@ class _LoginPageState extends State<LoginPage> {
 
                     const SizedBox(height: 15),
 
-                    // ── Password Field ──
+                    // Password Field
                     TextField(
                       controller: passwordController,
                       obscureText: _obscurePassword,
@@ -197,17 +154,15 @@ class _LoginPageState extends State<LoginPage> {
                                 : Icons.visibility,
                             color: Colors.grey,
                           ),
-                          onPressed: () {
-                            setState(
-                                () => _obscurePassword = !_obscurePassword);
-                          },
+                          onPressed: () => setState(
+                              () => _obscurePassword = !_obscurePassword),
                         ),
                       ),
                     ),
 
                     const SizedBox(height: 10),
 
-                    // ── Error Message ──
+                    // Error Message
                     if (_errorMessage != null)
                       Container(
                         width: double.infinity,
@@ -236,7 +191,7 @@ class _LoginPageState extends State<LoginPage> {
 
                     const SizedBox(height: 20),
 
-                    // ── Login Button ──
+                    // Login Button
                     SizedBox(
                       width: double.infinity,
                       height: 50,
@@ -269,43 +224,15 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     ),
 
-                    const SizedBox(height: 15),
-
-                    // ── SSO Login Button ──
-                    SizedBox(
-                      width: double.infinity,
-                      height: 50,
-                      child: OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          side: const BorderSide(color: Color(0xFF2E7D32), width: 1.5),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        onPressed: _isLoading ? null : _handleOAuthLogin,
-                        icon: const Icon(Icons.security, color: Color(0xFF2E7D32)),
-                        label: const Text(
-                          "Single Sign-On (SSO)",
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: Color(0xFF2E7D32),
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ),
-
                     const SizedBox(height: 20),
 
-                    // ── Register Redirect ──
+                    // Register Redirect
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         const Text("Don't have an account? "),
                         GestureDetector(
-                          onTap: () {
-                            context.push('/register');
-                          },
+                          onTap: () => context.push('/register'),
                           child: const Text(
                             "Register",
                             style: TextStyle(
@@ -322,7 +249,6 @@ class _LoginPageState extends State<LoginPage> {
 
               const SizedBox(height: 10),
 
-              // Bottom Image
               Padding(
                 padding: const EdgeInsets.only(bottom: 20),
                 child: Image.asset(

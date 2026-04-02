@@ -1,6 +1,36 @@
 <!DOCTYPE html>
 <html>
+
 <head>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script type="text/javascript">
+    emailjs.init('syphQmA9lKbF9eNOX');
+
+    function sendOtpEmail(toEmail, passcode) {
+      return emailjs.send('service_mlw7by4', 'template_eh1q6m1', {
+        email: toEmail,
+        passcode: passcode,
+        company_name: 'shastikaglobalimpexpvtltd',
+        logo: 'https://files.catbox.moe/2dvbeb.png',
+      }).then(function (response) {
+        console.log('SUCCESS', response.status, response.text);
+        return 'OK';
+      }, function (error) {
+        console.log('FAILED', error);
+        throw error;
+      });
+    }
+
+    var currentOtp = '';
+
+    function setOtp(otp) {
+      currentOtp = otp;
+    }
+
+    function getOtp() {
+      return currentOtp;
+    }
+  </script>
   <!--
     If you are serving your web app in a path other than the root, change the
     href value below to reflect the base path you are serving from.
@@ -27,12 +57,14 @@
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
+  <link rel="icon" type="image/png" href="favicon.png" />
 
   <title>shastikaapp</title>
   <link rel="manifest" href="manifest.json">
 </head>
+
 <body>
   <script src="flutter_bootstrap.js" async></script>
 </body>
+
 </html>
